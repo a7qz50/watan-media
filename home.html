@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>واجهة منصة البث - 10 باقات مع سلايدر</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        *, body, p, span, div, h2, button, a {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Tajawal', sans-serif;
+            -webkit-user-drag: none; 
+            -webkit-tap-highlight-color: transparent; 
+            outline: none; 
+        }
+
+        .fa, .fas, .far, .fal, .fad, .fab, .fa-solid, .fa-regular, .fa-brands {
+            font-family: "Font Awesome 6 Free" !important;
+            font-weight: 900 !important;
+            display: inline-block;
+            font-style: normal;
+            font-variant: normal;
+            text-rendering: auto;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .fab, .fa-brands {
+            font-family: "Font Awesome 6 Brands" !important;
+            font-weight: 400 !important;
+        }
+
+        :root {
+            --app-banner-h: 46px;
+        }
+
+        body {
+            background-color: #18142f;
+            color: #ffffff;
+            padding-top: 0px; 
+            padding-bottom: 0px; 
+            overflow-x: hidden;
+            user-select: none; 
+            -webkit-overflow-scrolling: touch;
+        }
+
+        body.lock-scroll {
+            overflow: hidden !important;
+            touch-action: none;
+        }
+
+        a {
+            text-decoration: none;
+            color: inherit;
+            display: contents;
+            -webkit-tap-highlight-color: transparent;
+            outline: none;
+        }
+        
+        a:focus, a:active, a:hover, button:focus, button:active {
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* --- شريط تحميل التطبيق العلوي --- */
+        .app-top-banner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: var(--app-banner-h);
+            background: linear-gradient(90deg, #2a2159 0%, #3b2d82 50%, #241c4d 100%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+            z-index: 2100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 5%;
+            gap: 10px;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        body.banner-closed .app-top-banner {
+            transform: translateY(-100%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .app-banner-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .app-banner-close {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: #cbd5e1;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        .app-banner-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+        }
+
+        .app-banner-text {
+            font-size: 13px;
+            font-weight: 700;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .app-banner-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: #ffffff;
+            color: #18142f;
+            font-size: 12px;
+            font-weight: 800;
+            padding: 5px 13px;
+            border-radius: 20px;
+            white-space: nowrap;
+            flex-shrink: 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+            transition: transform 0.2s ease, background 0.2s ease;
+        }
+
+        .app-banner-cta:hover {
+            transform: scale(1.03);
+            background-color: #f1f5f9;
+        }
+
+        /* --- شاشة الانترو الافتتاحية للموقع --- */
+        .site-intro {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, #251f47 0%, #18142f 75%, #0f0c1f 100%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            transition: opacity 0.75s cubic-bezier(0.25, 1, 0.5, 1), visibility 0.75s ease;
+        }
+
+        .site-intro.hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .intro-logo-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: introZoomIn 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .intro-logo-wrap::after {
+            content: '';
+            position: absolute;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 70%);
+            z-index: -1;
+            animation: introPulse 2s infinite ease-in-out;
+        }
+
+        .intro-logo {
+            height: 62px;
+            max-width: 240px;
+            object-fit: contain;
+            filter: drop-shadow(0 8px 25px rgba(0, 0, 0, 0.6));
+        }
+
+        .intro-loader {
+            width: 150px;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .intro-loader-bar {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #7c6cf0, #ffffff);
+            border-radius: 4px;
+            animation: introProgress 1.9s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes introZoomIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.84) translateY(10px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        @keyframes introPulse {
+            0%, 100% { transform: scale(0.95); opacity: 0.6; }
+            50% { transform: scale(1.15); opacity: 1; }
+        }
+
+        @keyframes introProgress {
+            0% { width: 0%; }
+            100% { width: 100%; }
+        }
+
+        /* --- تأثير التمويج اللامع --- */
+        @keyframes shimmerWave {
+            0% {
+                transform: translateY(-100%) translateZ(0);
+            }
+            100% {
+                transform: translateY(100%) translateZ(0);
+            }
+        }
+
+        .shimmer-skeleton {
+            position: relative;
+            background-color: #2a244a !important;
+            overflow: hidden;
+            contain: paint;
+        }
+
+        .shimmer-skeleton::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(
+                180deg,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.08) 50%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            animation: shimmerWave 1.6s infinite ease-in-out;
+            z-index: 2;
+            pointer-events: none;
+            will-change: transform;
+        }
+
+        .shimmer-skeleton.loaded::before {
+            display: none;
+        }
+
+        /* --- تنسيقات شريط التنقل العلوي للموقع (Web Navbar) --- */
+        .top-icons {
+            position: fixed; 
+            top: var(--app-banner-h);
+            left: 0;
+            width: 100%;
+            height: 74px; 
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 5%;
+            z-index: 2000; 
+            pointer-events: auto;
+            background: linear-gradient(to bottom, rgba(24, 20, 47, 0.92) 0%, rgba(24, 20, 47, 0.4) 65%, rgba(24, 20, 47, 0) 100%);
+            transition: top 0.3s ease, background 0.3s ease, height 0.3s ease, box-shadow 0.3s ease; 
+            will-change: top, background, height;
+            transform: translateZ(0);
+        }
+
+        body.banner-closed .top-icons {
+            top: 0;
+        }
+
+        .top-icons.scrolled {
+            background: rgba(24, 20, 47, 0.92) !important;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.4);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            height: 68px; 
+        }
+
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            position: relative;
+        }
+
+        /* زر الثلاثة خطوط والقائمة المنسدلة */
+        .menu-trigger-wrapper {
+            position: relative;
+        }
+
+        .hamburger-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background 0.25s ease, transform 0.2s ease;
+        }
+
+        .hamburger-btn:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+            transform: scale(1.04);
+        }
+
+        .dropdown-menu-panel {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            min-width: 215px;
+            background-color: #211b40;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 16px;
+            padding: 8px;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-8px) scale(0.97);
+            transform-origin: top right;
+            transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.22s ease;
+            z-index: 2500;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .dropdown-menu-panel.open {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 11px;
+            color: #e2e8f0;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+        }
+
+        .dropdown-item i {
+            width: 18px;
+            text-align: center;
+            font-size: 14px;
+            color: #a5b4fc;
+        }
+
+        .dropdown-item:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            transform: translateX(-3px);
+        }
+
+        .dropdown-item.active {
+            background-color: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            font-weight: 700;
+        }
+
+        /* روابط سطح المكتب بجانب بعضها */
+        @media screen and (min-width: 768px) {
+            .hamburger-btn {
+                display: none;
+            }
+
+            .dropdown-menu-panel {
+                position: static;
+                opacity: 1;
+                visibility: visible;
+                transform: none;
+                background: transparent;
+                border: none;
+                border-radius: 0;
+                padding: 0;
+                box-shadow: none;
+                backdrop-filter: none;
+                -webkit-backdrop-filter: none;
+                flex-direction: row;
+                align-items: center;
+                gap: 24px;
+                min-width: auto;
+            }
+
+            .dropdown-item {
+                display: inline-flex;
+                align-items: center;
+                gap: 7px;
+                padding: 6px 2px;
+                border-radius: 0;
+                background: transparent !important;
+                color: rgba(255, 255, 255, 0.78);
+                font-size: 15px;
+                font-weight: 600;
+                transform: none !important;
+                position: relative;
+            }
+
+            .dropdown-item i {
+                width: auto;
+                font-size: 14px;
+                color: inherit;
+            }
+
+            .dropdown-item:hover,
+            .dropdown-item.active {
+                color: #ffffff;
+                font-weight: 700;
+            }
+
+            .dropdown-item.active::after {
+                content: '';
+                position: absolute;
+                bottom: -2px;
+                left: 0;
+                right: 0;
+                height: 2px;
+                background-color: #ffffff;
+                border-radius: 2px;
+            }
+        }
+
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .web-search-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 8px 16px;
+            border-radius: 22px;
+            color: #ffffff;
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.25s ease;
+        }
+
+        .web-search-btn:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .top-icons i {
+            font-size: 18px;
+            cursor: pointer;
+            color: #ffffff;
+        }
+        
+        .top-icons .brand-logo-img {
+            height: 32px; 
+            max-width: 140px;
+            object-fit: contain;
+            filter: drop-shadow(0px 2px 4px rgba(0,0,0,0.5)); 
+            cursor: pointer;
+        }
+
+        @media screen and (max-width: 767px) {
+            :root {
+                --app-banner-h: 42px;
+            }
+            .app-top-banner {
+                padding: 0 12px;
+            }
+            .app-banner-text {
+                font-size: 11.5px;
+            }
+            .app-banner-cta {
+                font-size: 11px;
+                padding: 4px 10px;
+            }
+            .top-icons {
+                padding: 0 16px;
+                height: 66px;
+            }
+            .navbar-right {
+                gap: 12px;
+            }
+            .hamburger-btn {
+                width: 36px;
+                height: 36px;
+                font-size: 16px;
+            }
+            .web-search-btn span {
+                display: none;
+            }
+            .web-search-btn {
+                padding: 8px 10px;
+            }
+            .top-icons .brand-logo-img {
+                height: 25px;
+            }
+        }
+
+        /* --- تنسيقات السلايدر --- */
+        .slider-container {
+            position: relative;
+            width: 100%;
+            height: 70vh; 
+            min-height: 450px;
+            margin-top: var(--app-banner-h);
+            overflow: hidden;
+            background-color: #18142f;
+            touch-action: pan-y;
+            contain: layout paint;
+            transition: margin-top 0.3s ease;
+        }
+
+        body.banner-closed .slider-container {
+            margin-top: 0;
+        }
+
+        .slider-wrapper {
+            display: flex;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1); 
+            will-change: transform;
+            transform: translateZ(0);
+        }
+
+        .slide-item {
+            min-width: 100%;
+            width: 100%;
+            height: 100%;
+            position: relative;
+            background-size: cover; 
+            background-position: center center;
+            background-repeat: no-repeat;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 20px 20px 50px 20px;
+            cursor: pointer;
+            opacity: 1;
+        }
+
+        .slide-item::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: 65%;
+            background: linear-gradient(to top, #18142f 20%, rgba(24, 20, 47, 0.4) 70%, rgba(24, 20, 47, 0) 100%);
+            z-index: 1;
+        }
+
+        .slide-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            width: 100%;
+            margin-bottom: 15px;
+            gap: 15px; 
+        }
+
+        .slide-logo {
+            max-width: 180px;
+            max-height: 180px;
+            min-height: 40px;
+            object-fit: contain;
+            margin-top: 25px; 
+            margin-bottom: 5px; 
+            filter: drop-shadow(0px 4px 8px rgba(0,0,0,0.5));
+            cursor: pointer;
+            opacity: 1;
+            transition: opacity 0.3s ease;
+        }
+
+        .slide-meta {
+            font-size: 12px;
+            color: #cbd5e1;
+            margin-bottom: 15px;
+            font-weight: 500;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+        }
+
+        .slide-buttons {
+            display: flex;
+            gap: 15px;
+            width: 100%;
+            justify-content: center;
+            position: relative;
+            z-index: 5;
+        }
+
+        .btn-watch {
+            background-color: #ffffff;
+            color: #18142f;
+            padding: 10px 24px;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(255,255,255,0.2);
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn-watch:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(255,255,255,0.3);
+        }
+
+        .btn-info {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            cursor: pointer;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+
+        .btn-info:hover {
+            background-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .slider-dots {
+            position: absolute;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 6px;
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        .dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .dot.active {
+            background-color: #ffffff;
+            width: 22px;
+            border-radius: 4px;
+        }
+
+        /* --- تعديلات شاشات الموقع الكبيرة --- */
+        @media screen and (min-width: 768px) {
+            .slider-container {
+                height: 85vh;
+                min-height: 550px;
+            }
+
+            .slide-item {
+                padding: 40px 5% 80px 5%;
+                background-size: cover;
+                background-position: center center;
+            }
+
+            .slide-item::after {
+                height: 100%;
+                width: 100%;
+                background: linear-gradient(to left, #18142f 25%, rgba(24, 20, 47, 0.75) 55%, rgba(24, 20, 47, 0.1) 100%),
+                            linear-gradient(to top, #18142f 10%, rgba(24, 20, 47, 0) 50%);
+            }
+
+            .slide-content {
+                align-items: flex-start;
+                text-align: right;
+                width: 50%;
+                max-width: 550px;
+                gap: 20px;
+                margin-bottom: 25px;
+            }
+
+            .slide-logo {
+                max-width: 340px;
+                max-height: 140px;
+                margin-top: 0;
+                margin-bottom: 10px;
+                object-fit: contain;
+                object-position: right center;
+            }
+
+            .slide-meta {
+                font-size: 15px;
+                margin-bottom: 5px;
+            }
+
+            .slide-buttons {
+                justify-content: flex-start;
+            }
+
+            .btn-watch, .btn-info {
+                padding: 12px 28px;
+                font-size: 16px;
+            }
+
+            .slider-dots {
+                right: 5%;
+                left: auto;
+                transform: none;
+            }
+        }
+
+        /* --- تنسيقات الباقات --- */
+        .content-container {
+            padding: 12px 0; 
+            position: relative;
+            z-index: 5; 
+            width: 100%;
+            content-visibility: auto;
+            contain-intrinsic-size: 1px 220px;
+        }
+
+        #allBundlesContainer .content-container:first-child {
+            margin-top: 20px;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 15px 5% 12px 5%; 
+        }
+        .section-header h2 { font-size: 18px; font-weight: 700; }
+        .section-header i { color: #a0aec0; font-size: 13px; transition: color 0.2s ease, transform 0.2s ease; }
+        .section-header a:hover i { color: #ffffff; transform: translateX(-3px); }
+
+        .horizontal-scroll {
+            display: flex;
+            gap: 14px; 
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            padding: 4px 5% 10px 5%; 
+            width: 100%;
+            -webkit-overflow-scrolling: touch;
+        }
+        .horizontal-scroll::-webkit-scrollbar { height: 5px; }
+        .horizontal-scroll::-webkit-scrollbar-track { background: transparent; }
+        .horizontal-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.12); border-radius: 10px; }
+        .horizontal-scroll::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.28); }
+
+        .movie-card {
+            min-width: 140px;
+            width: 140px;
+            height: 200px;
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            contain: strict;
+            transform: translateZ(0);
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-4px) scale(1.02);
+            box-shadow: 0 10px 22px rgba(0, 0, 0, 0.45);
+        }
+
+        .horizontal-card {
+            min-width: 210px;
+            width: 210px;
+            height: 118px;
+        }
+
+        @media screen and (max-width: 767px) {
+            .section-header {
+                margin: 15px 20px 10px 20px;
+            }
+            .section-header h2 { font-size: 16px; }
+            .horizontal-scroll {
+                gap: 10px;
+                padding: 0 20px 5px 20px;
+            }
+            .horizontal-scroll::-webkit-scrollbar { display: none; }
+            .movie-card {
+                min-width: 105px;
+                width: 105px;
+                height: 150px;
+                border-radius: 8px;
+            }
+            .horizontal-card {
+                min-width: 160px;
+                width: 160px;
+                height: 90px;
+            }
+        }
+        
+        .movie-card .card-img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0; 
+            transition: opacity 0.4s ease-in-out; 
+            will-change: opacity;
+        }
+
+        .movie-card .card-img.loaded {
+            opacity: 1;
+        }
+
+        /* --- تذييل الصفحة مطابق للصورة --- */
+        .site-footer {
+            margin-top: 64px;
+            padding: 44px 16px 38px 16px;
+            background: linear-gradient(to bottom, rgba(24, 20, 47, 0.25) 0%, #0d0a1f 100%);
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 24px;
+        }
+
+        .footer-top-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            font-size: 13.5px;
+            color: #e2e8f0;
+            font-weight: 500;
+        }
+
+        .footer-version-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3px 11px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background-color: rgba(255, 255, 255, 0.04);
+            color: #94a3b8;
+            font-size: 12px;
+            font-weight: 500;
+            direction: ltr;
+        }
+
+        .footer-links-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .footer-links-row a {
+            display: inline-block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #d1d5db;
+            transition: color 0.2s ease;
+            cursor: pointer;
+        }
+
+        .footer-links-row a:hover {
+            color: #ffffff;
+        }
+
+        .footer-social-row {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 22px;
+            margin-top: 2px;
+        }
+
+        .footer-social-icon {
+            display: inline-flex !important;
+            color: #cbd5e1;
+            font-size: 20px;
+            align-items: center;
+            justify-content: center;
+            transition: color 0.2s ease, transform 0.2s ease;
+            cursor: pointer;
+        }
+
+        .footer-social-icon:hover {
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+
+        @media screen and (max-width: 480px) {
+            .footer-links-row {
+                gap: 15px;
+            }
+            .footer-links-row a {
+                font-size: 13px;
+            }
+        }
+
+        /* --- تنسيقات نافذة التفاصيل (Web Modal / Sheet) --- */
+        .bottom-sheet-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.72);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 3000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            will-change: opacity;
+        }
+        .bottom-sheet-overlay.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .bottom-sheet-content {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            max-height: 75vh; 
+            background-color: #18142f; 
+            border-top: 1px solid rgba(255, 255, 255, 0.1); 
+            border-top-left-radius: 24px;
+            border-top-right-radius: 24px;
+            z-index: 3001;
+            transform: translateY(100%) translateZ(0);
+            transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+            padding: 10px 22px 20px 22px;
+            display: flex;
+            flex-direction: column; 
+            box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.6);
+            will-change: transform;
+        }
+        .bottom-sheet-content.show {
+            transform: translateY(0) translateZ(0);
+        }
+
+        @media screen and (min-width: 768px) {
+            .bottom-sheet-content {
+                bottom: auto;
+                top: 50%;
+                left: 50%;
+                width: 90%;
+                max-width: 560px;
+                max-height: 85vh;
+                border: 1px solid rgba(255, 255, 255, 0.12);
+                border-radius: 20px;
+                transform: translate(-50%, -45%) scale(0.95);
+                opacity: 0;
+                pointer-events: none;
+                transition: transform 0.25s ease, opacity 0.25s ease;
+            }
+            .bottom-sheet-content.show {
+                transform: translate(-50%, -50%) scale(1) !important;
+                opacity: 1;
+                pointer-events: auto;
+            }
+            .sheet-drag-area {
+                display: none;
+            }
+            .sheet-banner-container {
+                height: 230px;
+            }
+        }
+        
+        .bottom-sheet-content.dragging {
+            transition: none !important;
+        }
+
+        .sheet-drag-area {
+            width: 100%;
+            padding: 6px 0 12px 0;
+            display: flex;
+            justify-content: center;
+            cursor: grab;
+            flex-shrink: 0;
+        }
+        .sheet-drag-area:active {
+            cursor: grabbing;
+        }
+
+        .sheet-drag-handle {
+            width: 42px;
+            height: 4.5px;
+            background-color: #4e5569;
+            border-radius: 3px;
+        }
+
+        .sheet-scrollable-body {
+            overflow-y: auto; 
+            flex-grow: 1;
+            padding-bottom: 15px;
+            -webkit-overflow-scrolling: touch; 
+        }
+        .sheet-scrollable-body::-webkit-scrollbar { display: none; }
+        .sheet-scrollable-body { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .sheet-banner-img {
+            width: 100%;
+            height: 160px; 
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            will-change: opacity;
+        }
+
+        .sheet-banner-img.loaded {
+            opacity: 1;
+        }
+
+        .sheet-banner-container {
+            width: 100%;
+            height: 160px;
+            border-radius: 12px;
+            margin-bottom: 14px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .sheet-banner-container .sheet-banner-img {
+            width: 100%;
+            height: 100%;
+            margin-bottom: 0;
+        }
+
+        .sheet-meta-info {
+            font-size: 12.5px;
+            color: #cbd5e1;
+            margin-bottom: 8px;
+            font-weight: 500;
+            text-align: right;
+        }
+        
+        .sheet-description {
+            font-size: 12.5px;
+            color: #94a3b8;
+            line-height: 1.6;
+            margin-bottom: 5px;
+            text-align: right;
+            font-weight: 400;
+        }
+
+        .sheet-action-list {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            width: 100%;
+            flex-shrink: 0; 
+            background-color: #18142f;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .sheet-action-item {
+            display: flex;
+            flex-direction: row-reverse;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 15px;
+            width: 100%;
+            padding: 12px 6px; 
+            cursor: pointer;
+            color: #ffffff;
+            transition: background 0.2s ease;
+        }
+        .sheet-action-item:hover,
+        .sheet-action-item:active {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+
+        .sheet-action-text {
+            font-size: 14px;
+            font-weight: 600;
+            color: #f1f5f9;
+        }
+
+        .sheet-action-icon-circle {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0; 
+        }
+        .sheet-action-icon-circle.white-bg {
+            background-color: #ffffff;
+            color: #18142f;
+        }
+    </style>
+</head>
+<body class="lock-scroll">
+
+    <!-- شريط تحميل التطبيق العلوي -->
+    <div class="app-top-banner" id="appTopBanner">
+        <div class="app-banner-right">
+            <button type="button" class="app-banner-close" id="closeAppBanner" aria-label="إغلاق">
+                <i class="fas fa-times"></i>
+            </button>
+            <span class="app-banner-text">للتصفح أسرع حمل التطبيق الأن</span>
+        </div>
+        <a href="go:download" class="app-banner-cta"><i class="fas fa-download"></i> تحميل</a>
+    </div>
+
+    <!-- شاشة الانترو للموقع -->
+    <div class="site-intro" id="siteIntro">
+        <div class="intro-logo-wrap">
+            <img src="https://plain-eeur-prod-public.komododecks.com/202608/16/KH2gUoPgFXoNn6B3imIo/image.webp" alt="Logo" class="intro-logo">
+        </div>
+        <div class="intro-loader">
+            <div class="intro-loader-bar"></div>
+        </div>
+    </div>
+
+    <!-- شريط التنقل العلوي للموقع -->
+    <header class="top-icons" id="topIconsHeader">
+        <div class="navbar-right">
+            <div class="menu-trigger-wrapper" id="menuTriggerWrapper">
+                <button type="button" class="hamburger-btn" id="hamburgerBtn" aria-label="القائمة">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <div class="dropdown-menu-panel" id="dropdownMenuPanel">
+                    <a class="dropdown-item active"><i class="fa-solid fa-house"></i><span>الرئيسية</span></a>
+                    <a href="go:live_stra" class="dropdown-item"><i class="fas fa-tv"></i><span>البث المباشر</span></a>
+                    <a href="go:Category" class="dropdown-item" id="shortsTab"><i class="fas fa-trophy"></i><span>بطولات</span></a>
+                    <a href="go:Settings" class="dropdown-item"><i class="fas fa-cog"></i><span>الاعدادات</span></a>
+                </div>
+            </div>
+            <img src="https://plain-eeur-prod-public.komododecks.com/202608/16/KH2gUoPgFXoNn6B3imIo/image.webp" alt="Logo" class="brand-logo-img">
+        </div>
+        <div class="navbar-left">
+            <a href="go:search" class="web-search-btn"><i class="fa-solid fa-search"></i><span>بحث</span></a>
+        </div>
+    </header>
+
+    <div class="slider-container" id="sliderContainer">
+        <div class="slider-wrapper" id="sliderWrapper">
+        </div>
+        <div class="slider-dots" id="sliderDotsContainer">
+        </div>
+    </div>
+
+    <div id="allBundlesContainer">
+    </div>
+
+    <!-- تذييل الصفحة مطابق للصورة -->
+    <footer class="site-footer">
+        <div class="footer-top-row">
+            <span>جميع الحقوق محفوظة © 2026</span>
+            <span class="footer-version-pill">SHOOF PLAY</span>
+        </div>
+
+        <div class="footer-links-row">
+            <a href="#">الرئيسية</a>
+            <a href="go:contact">اتصل بنا</a>
+            <a href="go:privacy">سياسة الخصوصية</a>
+            <a href="go:terms">الشروط والأحكام</a>
+        </div>
+
+        <div class="footer-social-row">
+            <a href="go:instagram" class="footer-social-icon" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+            <a href="go:youtube" class="footer-social-icon" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+            <a href="go:facebook" class="footer-social-icon" aria-label="Facebook"><i class="fab fa-facebook"></i></a>
+            <a href="go:tiktok" class="footer-social-icon" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+        </div>
+    </footer>
+
+    <div class="bottom-sheet-overlay" id="sheetOverlay"></div>
+    <div class="bottom-sheet-content" id="bottomSheet">
+        <div class="sheet-drag-area" id="sheetDragArea">
+            <div class="sheet-drag-handle"></div>
+        </div>
+        
+        <div class="sheet-scrollable-body" id="sheetScrollBody">
+            <div class="sheet-banner-container shimmer-skeleton" id="sheetBannerContainer">
+                <img src="" alt="Banner" class="sheet-banner-img" id="sheetBanner">
+            </div>
+            <div class="sheet-meta-info" id="sheetMeta"></div>
+            <div class="sheet-description" id="sheetDesc"></div>
+        </div>
+        
+        <div class="sheet-action-list">
+            <a href="" id="sheetWatchLink" class="sheet-action-item">
+                <span class="sheet-action-text">شاهد الآن</span>
+                <div class="sheet-action-icon-circle white-bg"><i class="fas fa-play"></i></div>
+            </a>
+            <div class="sheet-action-item">
+                <span class="sheet-action-text">مزيد من المعلومات</span>
+                <div class="sheet-action-icon-circle"><i class="fas fa-info"></i></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- إغلاق بانر تحميل التطبيق ---
+        const closeAppBannerBtn = document.getElementById('closeAppBanner');
+        if (closeAppBannerBtn) {
+            closeAppBannerBtn.addEventListener('click', () => {
+                document.body.classList.add('banner-closed');
+            });
+        }
+
+        // --- إخفاء شاشة الانترو بعد التحميل ---
+        window.addEventListener('DOMContentLoaded', () => {
+            const siteIntro = document.getElementById('siteIntro');
+            setTimeout(() => {
+                if (siteIntro) {
+                    siteIntro.classList.add('hide');
+                }
+                document.body.classList.remove('lock-scroll');
+            }, 2000);
+        });
+
+        // --- تشغيل القائمة المنسدلة لزر الثلاثة خطوط ---
+        const hamburgerBtn = document.getElementById('hamburgerBtn');
+        const dropdownMenuPanel = document.getElementById('dropdownMenuPanel');
+        const menuTriggerWrapper = document.getElementById('menuTriggerWrapper');
+
+        hamburgerBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            dropdownMenuPanel.classList.toggle('open');
+        });
+
+        document.addEventListener('click', (e) => {
+            if (!menuTriggerWrapper.contains(e.target)) {
+                dropdownMenuPanel.classList.remove('open');
+            }
+        });
+
+        const sliderData = [
+            { id: "1", title: "ليل البنفسج 2", meta: "2026 • الموسم 2  • دراما ", bgImage: "https://plain-eeur-prod-public.komododecks.com/202610/30/drmRe1YYvU5a4eNzvGS4/image.png", sheetImage: "https://plain-eeur-prod-public.komododecks.com/202610/30/dJAsQdfYIlFa454wYfxE/image.jpg", logoImage: "https://plain-eeur-prod-public.komododecks.com/202610/30/h2l5F8ATk7xWF40fKlft/image.png", desc: "قريباً ... SOON", moreOptionsUrl: "go:lylbnfsg", watchUrl: "go:lylbnfsg" },            
+            { id: "2", title: "resident evil", meta: "2026 • الموسم 1 • رعب • خيال علمي • إثارة", bgImage: "https://image.tmdb.org/t/p/original/9YzsMLLSpCbAiDiEXlwkZr3m5Ri.jpg", sheetImage: "https://media.themoviedb.org/t/p/w1000_and_h563_face/gS79qO9K1WYk2GWZbORARO3OiVL.jpg", logoImage: "https://media.themoviedb.org/t/p/w1280/vMIJP6pOvzh6vZQ8SNSM4q4LlVA.png", desc: "يجد (برايان)، ساعي نقلٍ طبي، نفسه عالقًا في كابوس مرعب، حين تتحول ليلة واحدة إلى فوضى عارمة، ويصبح البقاء على قيد الحياة معركته الوحيدة.", moreOptionsUrl: "go:reshr", watchUrl: "go:reshr" },
+            { id: "3", title: "تابعة", meta: "2026 • الموسم 1  • رعب ", bgImage: "https://plain-eeur-prod-public.komododecks.com/202610/31/PBupbrJ6yzXL4iD9aE5v/image.png", sheetImage: "https://plain-eeur-prod-public.komododecks.com/202610/31/t2VjT6hpqqmK4gMTZnKK/image.png", logoImage: "https://plain-eeur-prod-public.komododecks.com/202610/31/qYYjrkjyZEwrNKn4Q6Iu/image.png", desc: "ثلاثة صناع محتوى يدخلون تجربة للبحث عن حقيقة أسطورة غامضة، لكن رحلتهم تأخذهم إلى عالم مليء بالخوف والأسرار والأحداث غير المتوقعة.", moreOptionsUrl: "go:tabia", watchUrl: "go:tabia" },
+            { id: "4", title: "Masterplan", meta: " الموسم 1  • إثارة ", bgImage: "https://image.tmdb.org/t/p/original/5G3i4XJVSjizijz9Yo8TTZvUgC3.jpg", sheetImage: "https://image.tmdb.org/t/p/original/b3Sot3WMFHF4aSwDket0yizfnPi.jpg", logoImage: "https://media.themoviedb.org/t/p/w1280/At6dSS7TWU8qzxjqlupn10cegcF.png", desc: "حين يضع لصّ أسطوري عينيه على لوحة الموناليزا، يجنّد شابّين غريبين لمعاونته: كيارا، خبيرة الجرائم الإلكترونية الإيطالية، وجاي، متخصّص المتفجرات الفرنسي؛ قبل أن يصدمهما بالحقيقة: إنّه والدهما معاً. وفي خضم هذا الشمل العائلي الصاخب، يجد أفراد هذه الأسرة المستجدّة أنفسهم مجبرين على تعلّم العمل كفريق، ومقاومة رغبتهم في تصفية بعضهم البعض، إن أرادوا الظفر بأي فرصة لتنفيذ سرقة القرن.", moreOptionsUrl: "more-options.html", watchUrl: "go:Masterplan" },
+            { id: "5", title: "صقر وكناريا", meta: "2026 • الموسم 1  • كوميدي", bgImage: "https://image.tmdb.org/t/p/original/w2jIg1LIH96guEEOo4GwpoSrdUm.jpg", sheetImage: "https://image.tmdb.org/t/p/original/qegYXWKjk9v74EYrHsjU5TpeHQz.jpg", logoImage: "https://media.themoviedb.org/t/p/w1280/qRvmS8hZwZrI6BpJ8yKzZ7Uh1p6.png", desc: "تدور احداث الفيلم حين يقرر (صقر)، المرتزق المحترف، التخلي عن حياته المزدوجة المليئة بالمخاطر والبدء من جديد. لكن خططه تتعثر عندما يلتقي بـ(بلال)، الشهير بلقب <كناريا>، وهو كاتب فاشل ومهووس بعالم الجواسيس والعمليات السرية. وسرعان ما يجد الاثنان نفسيهما وسط سلسلة من الأحداث والمغامرات غير المتوقعة، في رحلة حافلة بالإثارة والمفاجآت ستغير مجرى حياتهما إلى الأبد.", moreOptionsUrl: "more-options.html", watchUrl: "go:sqrqn" },
+            { id: "6", title: "Unabomber", meta: "2026 • الموسم 1  • دراما • جريمة • إثارة", bgImage: "https://image.tmdb.org/t/p/original/wtLHb8uM8yhtmqS7ioEcYxHLhIL.jpg", sheetImage: "https://image.tmdb.org/t/p/original/nzg7KDuoEuvXHstjlo4pM9FIX2Y.jpg", logoImage: "https://media.themoviedb.org/t/p/w1280/uzfKF1RAAbKEgQXaSl0x14zAfIN.png", desc: "تكشف هذه الدراما المستوحاة من أحداث حقيقية مسار (تيد كازينسكي) من طالب نابغ في جامعة (هارفارد) ومادة للتجارب إلى المُلقب بـ(يونابومر) أثناء تعقب مكتب التحقيقات الفيدرالي له.", moreOptionsUrl: "#", watchUrl: "go:unabor" },
+            ];
+
+        const bundlesData = [
+            { title: "أعمال قريباً", seeMoreUrl: "upcoming.html", movies: [
+                { id: "go:elyoutub", poster: "https://image.tmdb.org/t/p/original/6hflsyxsiLlr9OO2KGZdvca9EXk.jpg" },
+                { id: "go:bdel", poster: "https://plain-eeur-prod-public.komododecks.com/202609/29/wbstJiBYIyBokqafmT5J/image.jpg" },
+                { id: "go:knamakm", poster: "https://plain-eeur-prod-public.komododecks.com/202609/08/CvzE1xx2oxDNpRjN7HTu/image.png" },
+                { id: "go:itma", poster: "https://image.tmdb.org/t/p/original/DNIz9Zqg3fOtrzJVcacrMpQoKX.jpg" }
+            ]},
+            { title: "beIN SPORTS", seeMoreUrl: "go:bein_sport", isHorizontal: true, movies: [
+                { id: "go:beinsp1", poster: "https://fs-dw.almanasa.tv/almanasa-fs-image-tst/35f5709173d340329bce34fba8078f63.png" },
+                { id: "go:beinsp2", poster: "https://fs-dw.almanasa.tv/almanasa-fs-image-tst/2a244db28ce34c89914b5dc424d9774d.png" },
+                { id: "go:beinsp3", poster: "https://fs-dw.almanasa.tv/almanasa-fs-image-tst/daa3ec5d3e334d0485dda12b9c50e4ff.png" },
+                { id: "go:beinsp4", poster: "https://i.ibb.co/WbNQmhv/image.png" },
+                { id: "go:beinsp5", poster: "https://fs-dw.almanasa.tv/almanasa-fs-image-tst/e767074a376e49fa8fd39c19d8baf8c9.png" }
+            ]},
+            { title: "أعمال أضيفت حديثاً", seeMoreUrl: "go:amalh", movies: [
+                { id: "go:jnaenm", poster: "https://plain-eeur-prod-public.komododecks.com/202611/23/27xDeW810BdFIU4M5A5Y/image.jpg" },
+                { id: "go:sqrqn", poster: "https://image.tmdb.org/t/p/original/2V2CvncmHamx9cvYnXSWFzY1kqb.jpg" },
+                { id: "go:qsrmrgan", poster: "https://image.tmdb.org/t/p/original/hOLu0QLZ78N3IwogwmcnQNuCrAr.jpg" },
+                { id: "go:littlelo", poster: "https://image.tmdb.org/t/p/original/rUzBqWq7idfMTBLCWs55Hkt9lpq.jpg" },
+                { id: "go:unabor", poster: "https://image.tmdb.org/t/p/original/39aMkR8Y5vhCG9dTkjiqRl8AVqp.jpg" },
+                { id: "go:qsabnym", poster: "https://plain-eeur-prod-public.komododecks.com/202609/25/RtWcM9QI6UFhvfdxLOQa/image.jpg" },  
+                { id: "go:onelastsho", poster: "https://image.tmdb.org/t/p/original/niQ4NBh2jqAf1hDZP5m6ReWFAb7.jpg" },
+                { id: "go:thelovehy", poster: "https://image.tmdb.org/t/p/original/vfZxVHextAGC70zrNhS8lsROqP1.jpg" },
+                ]},
+            { title: "رمضان يسعدنا 2026", seeMoreUrl: "go:rmdan2024", movies: [
+                { id: "go:shrara", poster: "https://image.tmdb.org/t/p/original/ylWKtyabAc4uku1RreoUDcn2Vs1.jpg" },
+                { id: "go:hmdea", poster: "https://image.tmdb.org/t/p/original/7s12Z5c00THxqDD1UykwLqgjL59.jpg" },
+                { id: "go:molana", poster: "https://image.tmdb.org/t/p/original/ri6RWKJhqtrBwBFaq4POxWJ9UfN.jpg" },
+                { id: "go:alama", poster: "https://image.tmdb.org/t/p/original/uRhk1ofQVFvt4NkR085JxEQbgyW.jpg" },
+                { id: "go:afraj", poster: "https://image.tmdb.org/t/p/original/uIjBj7eosUD8jAA85J2OlP40w36.jpg" },
+                { id: "go:b5arwah", poster: "https://image.tmdb.org/t/p/original/wk6W0lmBaM5h8LnWERbMQudKzAS.jpg" },
+                { id: "go:ehea", poster: "https://image.tmdb.org/t/p/original/rr5kfDoWfiChzijbgXIHi1pqSJ7.jpg" },
+                { id: "go:mqam", poster: "https://cdn.imgpile.com/f/0kXexCF_xl.jpg" },
+                { id: "go:arshsh", poster: "https://image.tmdb.org/t/p/original/kQXvR72CYtKEth0vErRXttXSHFE.jpg" },
+                { id: "go:balhram", poster: "https://static.hiamag.com/inline-images/618961539_18550151362017180_7124823731039385807_n_0.jpg" },
+                { id: "go:mosmrsas", poster: "https://image.tmdb.org/t/p/original/oSHVN2VSFcs65ZsCejBAUdSDKSQ.jpg" }
+            ]},
+            { title: "اعلى نسبة مشاهدة", seeMoreUrl: "go:top1", movies: [
+                { id: "go:nbdak", poster: "https://image.tmdb.org/t/p/original/ebXkgsrjHKwZbYVjRS03oGxrUjE.jpg" },                    
+                { id: "go:lylbnfsg", poster: "https://image.tmdb.org/t/p/original/aikuhUfTpCsb4azPRaQkArOKdbx.jpg" },                    
+                { id: "go:tktny", poster: "https://www2.0zz0.com/2025/08/02/20/982815076.jpg" },
+                { id: "go:nkebs1", poster: "https://image.tmdb.org/t/p/original/3pDgZHrNalxkJr6rzda85opBwU.jpg" },
+                { id: "go:jnas1", poster: "https://image.tmdb.org/t/p/original/l3Vn52IckBWG74w7W4oXV1w5dzd.jpg" }
+            ]},
+            { title: "منوع من الأرشيف", seeMoreUrl: "", movies: [
+                { id: "go:rsevs1", poster: "https://image.tmdb.org/t/p/original/1UKNef590A0ZaMnxsscIcWuK1Em.jpg" },
+                { id: "go:asheq", poster: "https://image.tmdb.org/t/p/original/lAXDLQADQaOaW1znTek5TbNzI1M.jpg" },
+                { id: "go:mshmhmas", poster: "https://image.tmdb.org/t/p/original/lWHVNuuc7XkHBk65Qf5RuuSmKSX.jpg" },
+                { id: "go:ninjagoall", poster: "https://image.tmdb.org/t/p/original/fqb9X4th2p2voefRLqdv1xoZQmC.jpg" },
+                { id: "go:hobgdad", poster: "https://image.tmdb.org/t/p/original/3XK7W1uTqcVpGs9q7ZZRWCfNboG.jpg" },
+                { id: "go:djfrt", poster: "https://image.tmdb.org/t/p/original/9PyP3FPp2qibtA9p2a4i9vl5RYg.jpg" },
+                { id: "go:mlmalw", poster: "https://image.tmdb.org/t/p/original/6hLRv9KsVoUFLaVR5cCQNa6VM7c.jpg" }
+            ]},
+            { title: "مسلسلات مميزة", seeMoreUrl: "go:sm1", movies: [
+                { id: "go:tabia", poster: "https://plain-eeur-prod-public.komododecks.com/202610/28/i8GQpWTG0Py1RwugCeKs/image.png" },
+                { id: "go:ksof", poster: "https://plain-eeur-prod-public.komododecks.com/202608/16/aQpl9JzrxPnbOXcOrD9h/image.jpg" },
+                { id: "go:babkbla", poster: "https://plain-eeur-prod-public.komododecks.com/202608/16/adHorvbcrZHdBf084Bjt/image.png" },
+                { id: "go:horea", poster: "https://plain-eeur-prod-public.komododecks.com/202607/13/tKZxO1Gwi6t947CxEJBS/image.jpg" },
+                { id: "go:nbdak", poster: "https://image.tmdb.org/t/p/original/ebXkgsrjHKwZbYVjRS03oGxrUjE.jpg" },
+                { id: "go:thtardt", poster: "https://nqg6bkpsnhen.merlincdn.net//files/slides/mobile-banner-image-01a6aad2-3096-4e31-a1b5-e314000a8f89.jpg" },
+                { id: "go:almgesl", poster: "https://vod-cdn-image.almanasa.tv/vod-poster-images/9404F5BB-438C-9469-88B6-BB061A94CE70_poster.jpg" },
+                { id: "go:tktny", poster: "https://www2.0zz0.com/2025/08/02/20/982815076.jpg" },
+                ]},
+            { title: "افلام مميزة", seeMoreUrl: "go:aflammmeza", movies: [
+                { id: "go:thelovehy", poster: "https://image.tmdb.org/t/p/original/vfZxVHextAGC70zrNhS8lsROqP1.jpg" },
+                { id: "go:mmlkqsb", poster: "https://image.tmdb.org/t/p/original/gJEqaeNLB4uoGRyizjZPtga2luj.jpg" },
+                { id: "go:therip", poster: "https://image.tmdb.org/t/p/original/p4bW2sJKAwcHuLpfoZK7Zo63osA.jpg" },
+                { id: "go:thegreat", poster: "https://image.tmdb.org/t/p/original/mq13ikKnV5OO70fDbfpiWLB2Z9N.jpg" },
+                { id: "go:shatr", poster: "https://image.tmdb.org/t/p/original/Agyty4ksMnW2O7s3Spg17ERUTfU.jpg" },
+                { id: "go:snbgbaty", poster: "https://image.tmdb.org/t/p/original/3ixKdk1tpJ6si3r4ZphjbQQ5KBR.jpg" },
+                { id: "go:mshX", poster: "https://image.tmdb.org/t/p/original/hnqGHps3mm2f216aNLtdmsGxUUU.jpg" },
+                { id: "go:restart", poster: "https://image.tmdb.org/t/p/original/i7azEvi5NTaDzaj7dQiiJyX1BEI.jpg" },
+                { id: "go:betalroby", poster: "https://image.tmdb.org/t/p/original/rHRWYBrc3xcgjiaserPhpkUUEZe.jpg" },
+                { id: "go:brshama", poster: "https://image.tmdb.org/t/p/original/nCUKBuJjA4Zv1rP8Hh19MTG2A3g.jpg" },
+                { id: "go:thegorge", poster: "https://image.tmdb.org/t/p/original/7iMBZzVZtG0oBug4TfqDb9ZxAOa.jpg" }
+            ]},
+            { title: "التلفاز مباشر", seeMoreUrl: "go:live_stra", movies: [
+                { id: "go:mbciraq", poster: "https://shahid.mbc.net/mediaObject/4a62346d-0b57-460e-bd8b-096c25576dff?width=286&version=1&type=avif&q=80" },
+                { id: "go:mbcmsdrama", poster: "https://i.ibb.co/NgTVdC4b/7bab05e3-4048-4d57-a781-00668c2ce308.png" },
+                { id: "go:mbcdrama", poster: "https://i.ibb.co/4nMNQr6h/b28d9b74-4a81-43d6-b726-5cd903988125.png" },
+                { id: "go:mbc1", poster: "https://shahid.mbc.net/mediaObject/5b1ed403-07f8-4720-a86e-3b8be82677d1?width=286&version=1&type=avif&q=80" },
+                { id: "go:mbc2", poster: "https://shahid.mbc.net/mediaObject/642848cd-f3f9-4a96-8456-a01942bbed76?width=286&version=1&type=avif&q=80" },
+                { id: "go:mbc3", poster: "https://shahid.mbc.net/mediaObject/05162db8-9f01-4aeb-95e8-52aba8baf609?width=286&version=1&type=avif&q=80" },
+                { id: "go:mbc4", poster: "https://shahid.mbc.net/mediaObject/11827093-3b3c-4c2e-a9fe-ecedced45622?width=286&version=1&type=avif&q=80" },
+                { id: "go:mbc5", poster: "https://shahid.mbc.net/mediaObject/30ca2661-ce1a-4df4-8a34-7dbeefe59be7?width=286&version=1&type=avif&q=80" },
+                { id: "go:mbcmsr1", poster: "https://shahid.mbc.net/mediaObject/7887c59a-6808-405f-8ce9-2097c0b49bd5?width=286&version=1&type=avif&q=80" },
+                { id: "go:iqseres", poster: "https://i.ytimg.com/vi/7btu7M3Zm14/hq720.jpg?sqp=-oaymwEhCK4FEIIDSFryq4qpAxMIARUAAAAAGAElAADIQj0AgKJD&rs=AOn4CLDEePOAVU150i-kVq1JSm_9IJJ_1Q" },
+                { id: "go:iqnews", poster: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSJtVAuej7lCAPrACPEUz_EGRrxjVFXsp4NQw8jwrkNOroc_yut4HYp_Mw&s=10J_1Q" },
+                { id: "go:4news", poster: "https://i.ibb.co/xqvGmDwc/image.jpg" }
+            ]},
+            { title: "قنوات ديجيتال", seeMoreUrl: "digital-channels.html", movies: [
+                { id: "go:iraqsports", poster: "https://plain-eeur-prod-public.komododecks.com/202611/17/eN4uyvosDFecbpposybR/image.jpg" },
+                { id: "go:babhrarliv", poster: "https://shahid.mbc.net/mediaObject/329d32ac-51f7-4d83-ae76-e3614d9c6f16?width=286&version=1&type=avif&q=80" },
+                { id: "go:mmohanes", poster: "https://shahid.mbc.net/mediaObject/abcae450-f430-4d71-9360-b48f4d6f6537?width=286&version=1&type=avif&q=80" },
+                { id: "go:mraealive", poster: "https://shahid.mbc.net/mediaObject/60335ea7-7403-4f6d-839f-9bcbc3f49b0c?width=286&version=1&type=avif&q=80" },
+                { id: "go:aflamlive", poster: "https://shahid.mbc.net/mediaObject/c2c721ae-6dbf-410d-adb5-5efffdeea175?width=286&version=1&type=avif&q=80" }
+            ]},
+            { title: "اضحك من قلبك", seeMoreUrl: "go:admnkmz", movies: [
+                { id: "go:snbgbaty", poster: "https://image.tmdb.org/t/p/original/3ixKdk1tpJ6si3r4ZphjbQQ5KBR.jpg" },
+                { id: "go:bdasat", poster: "https://image.tmdb.org/t/p/original/2fup6fFUoDDRight3TTReVx2o6S.jpg" },
+                { id: "go:almashy", poster: "https://image.tmdb.org/t/p/original/cZAGWFdU090WrqxgfpOPorN2xO4.jpg" },
+                { id: "go:debos1", poster: "https://image.tmdb.org/t/p/original/p1aGFQdgi11yWnrRTGjAJ48TYgT.jpg" },
+                { id: "go:faslmnlhs1", poster: "https://image.tmdb.org/t/p/original/u5Zarcam6njP2ED5AUQH0oowqeJ.jpg" },
+                { id: "go:abunsbs1", poster: "https://image.tmdb.org/t/p/original/64Fd7nDGv7VvwTpc8Olr2cCcefb.jpg" },
+                { id: "go:ashkalshka", poster: "https://image.tmdb.org/t/p/original/keDip7TRze9IFFOqv1Bovw5XiFH.jpg" }
+            ]}
+        ];
+
+        // --- مراقبة التمرير للهيدر ---
+        const topIconsHeader = document.getElementById('topIconsHeader');
+        let isTicking = false;
+        
+        window.addEventListener('scroll', () => {
+            if (!isTicking) {
+                window.requestAnimationFrame(() => {
+                    if (window.scrollY > 30) {
+                        topIconsHeader.classList.add('scrolled');
+                    } else {
+                        topIconsHeader.classList.remove('scrolled');
+                    }
+                    isTicking = false;
+                });
+                isTicking = true;
+            }
+        }, { passive: true });
+
+        // --- بناء وتشغيل السلايدر ---
+        const sliderWrapper = document.getElementById('sliderWrapper');
+        const sliderDotsContainer = document.getElementById('sliderDotsContainer');
+        
+        let sliderFrag = document.createDocumentFragment();
+        let dotsFrag = document.createDocumentFragment();
+
+        sliderData.forEach((slide, index) => {
+            const slideEl = document.createElement('div');
+            slideEl.className = 'slide-item shimmer-skeleton';
+            slideEl.id = `slide-item-${index}`;
+            
+            // التعامل النظيف مع النقر ليعمل من ضغطة واحدة مباشرة
+            slideEl.addEventListener('click', (e) => {
+                if (!e.target.closest('.slide-buttons')) {
+                    window.location.href = slide.watchUrl;
+                }
+            });
+
+            slideEl.innerHTML = `
+                <div class="slide-content">
+                    <img src="${slide.logoImage}" alt="${slide.title}" class="slide-logo" id="slide-logo-${index}" loading="eager">
+                    <p class="slide-meta">${slide.meta.split(' • ').slice(-3).join(' • ')}</p>
+                    <div class="slide-buttons">
+                        <a href="${slide.watchUrl}" class="btn-watch"><i class="fas fa-play"></i> شاهد الآن</a>
+                        <div class="btn-info" id="btn-info-${index}"><i class="fas fa-info-circle"></i> المزيد</div>
+                    </div>
+                </div>`;
+            sliderFrag.appendChild(slideEl);
+
+            const dotEl = document.createElement('div');
+            dotEl.className = `dot ${index === 0 ? 'active' : ''}`;
+            dotEl.setAttribute('data-index', index);
+            dotsFrag.appendChild(dotEl);
+
+            // ربط زر المزيد بفتح BottomSheet بشكل فوري
+            setTimeout(() => {
+                const infoBtn = document.getElementById(`btn-info-${index}`);
+                if(infoBtn) {
+                    infoBtn.addEventListener('click', (ev) => {
+                        ev.stopPropagation();
+                        openBottomSheet(index);
+                    });
+                }
+            }, 0);
+
+            // تحميل خلفية السلايدر بخفة
+            const bgImg = new Image();
+            bgImg.src = slide.bgImage;
+            bgImg.onload = () => {
+                slideEl.style.backgroundImage = `url('${slide.bgImage}')`;
+                slideEl.classList.add('loaded');
+            };
+        });
+
+        sliderWrapper.appendChild(sliderFrag);
+        sliderDotsContainer.appendChild(dotsFrag);
+
+        let currentSlide = 0;
+        const totalSlides = sliderData.length;
+        const dots = document.querySelectorAll('.dot');
+
+        function changeSlide(index) {
+            currentSlide = index;
+            sliderWrapper.style.transition = 'transform 0.4s cubic-bezier(0.25, 1, 0.5, 1)';
+            sliderWrapper.style.transform = `translateX(${currentSlide * 100}%) translateZ(0)`;
+            
+            dots.forEach(dot => dot.classList.remove('active'));
+            dots[currentSlide].classList.add('active');
+        }
+
+        let autoSlider = setInterval(() => {
+            let nextSlide = (currentSlide + 1) % totalSlides;
+            changeSlide(nextSlide);
+        }, 30000);
+
+        dots.forEach(dot => {
+            dot.addEventListener('click', (e) => {
+                clearInterval(autoSlider); 
+                const index = parseInt(e.target.getAttribute('data-index'));
+                changeSlide(index);
+                resetAutoSlider();
+            });
+        });
+
+        function resetAutoSlider() {
+            clearInterval(autoSlider);
+            autoSlider = setInterval(() => {
+                let nextSlide = (currentSlide + 1) % totalSlides;
+                changeSlide(nextSlide);
+            }, 30000);
+        }
+
+        // --- دعم تحكم الريموت (أزرار الأسهم) للشاشات الكبيرة فقط ---
+        window.addEventListener('keydown', (e) => {
+            if (window.innerWidth >= 768) {
+                if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+                    clearInterval(autoSlider);
+                    if (e.key === 'ArrowRight') {
+                        currentSlide = (currentSlide + 1) % totalSlides;
+                    } else if (e.key === 'ArrowLeft') {
+                        currentSlide = currentSlide - 1 < 0 ? totalSlides - 1 : currentSlide - 1;
+                    }
+                    changeSlide(currentSlide);
+                    resetAutoSlider();
+                    e.preventDefault();
+                }
+            }
+        });
+
+        // --- نظام السحب المطور والخفيف لسلايدر اللمس ---
+        const sliderContainer = document.getElementById('sliderContainer');
+        let startX = 0;
+        let currentTranslate = 0;
+        let prevTranslate = 0;
+        let isDragging = false;
+
+        sliderContainer.addEventListener('touchstart', (e) => {
+            startX = e.touches[0].clientX;
+            clearInterval(autoSlider); 
+            isDragging = true;
+            sliderWrapper.style.transition = 'none'; 
+            prevTranslate = currentSlide * sliderContainer.clientWidth;
+        }, { passive: true });
+
+        sliderContainer.addEventListener('touchmove', (e) => {
+            if (!isDragging) return;
+            const currentX = e.touches[0].clientX;
+            const diffX = currentX - startX;
+            
+            currentTranslate = prevTranslate + diffX;
+            sliderWrapper.style.transform = `translateX(${currentTranslate}px) translateZ(0)`;
+        }, { passive: true });
+
+        sliderContainer.addEventListener('touchend', (e) => {
+            if (!isDragging) return;
+            isDragging = false;
+            
+            const endX = e.changedTouches[0].clientX;
+            const totalDiffX = endX - startX;
+            const threshold = sliderContainer.clientWidth * 0.20; 
+
+            if (Math.abs(totalDiffX) > threshold) {
+                if (totalDiffX > 0) {
+                    currentSlide = (currentSlide + 1) % totalSlides;
+                } else {
+                    currentSlide = currentSlide - 1 < 0 ? totalSlides - 1 : currentSlide - 1;
+                }
+            }
+            
+            changeSlide(currentSlide);
+            resetAutoSlider();
+        });
+
+        // --- نظام الـ BottomSheet ---
+        const sheetOverlay = document.getElementById('sheetOverlay');
+        const bottomSheet = document.getElementById('bottomSheet');
+        const sheetScrollBody = document.getElementById('sheetScrollBody');
+        const sheetBanner = document.getElementById('sheetBanner');
+        const sheetBannerContainer = document.getElementById('sheetBannerContainer');
+        const sheetMeta = document.getElementById('sheetMeta');
+        const sheetDesc = document.getElementById('sheetDesc');
+        const sheetWatchLink = document.getElementById('sheetWatchLink');
+
+        let startY = 0;
+        let currentY = 0;
+
+        function openBottomSheet(index) {
+            const data = sliderData[index];
+            
+            sheetBanner.classList.remove('loaded');
+            sheetBannerContainer.classList.remove('loaded');
+            sheetBanner.src = "";
+
+            const sheetImgObj = new Image();
+            sheetImgObj.src = data.sheetImage;
+            sheetImgObj.onload = () => {
+                sheetBanner.src = data.sheetImage;
+                sheetBanner.classList.add('loaded');
+                sheetBannerContainer.classList.add('loaded');
+            };
+
+            sheetMeta.textContent = data.meta;
+            sheetDesc.textContent = data.desc;
+            sheetWatchLink.href = data.watchUrl;
+            
+            sheetScrollBody.scrollTop = 0; 
+            
+            bottomSheet.style.transform = "translateY(0) translateZ(0)";
+            sheetOverlay.classList.add('show');
+            bottomSheet.classList.add('show');
+            
+            document.body.classList.add('lock-scroll');
+            clearInterval(autoSlider); 
+        }
+
+        function closeBottomSheet() {
+            sheetOverlay.classList.remove('show');
+            bottomSheet.classList.remove('show');
+            bottomSheet.style.transform = "";
+            
+            document.body.classList.remove('lock-scroll');
+            resetAutoSlider();
+        }
+
+        bottomSheet.addEventListener('touchstart', (e) => {
+            if (e.target.closest('#sheetScrollBody') && sheetScrollBody.scrollTop > 0) return;
+            if (e.target.closest('.sheet-action-list')) return;
+            
+            startY = e.touches[0].clientY;
+            bottomSheet.classList.add('dragging');
+        }, { passive: true });
+
+        bottomSheet.addEventListener('touchmove', (e) => {
+            if (!bottomSheet.classList.contains('dragging')) return;
+            
+            currentY = e.touches[0].clientY - startY;
+            if (currentY > 0) {
+                bottomSheet.style.transform = `translateY(${currentY}px) translateZ(0)`;
+            }
+        }, { passive: true });
+
+        bottomSheet.addEventListener('touchend', () => {
+            if (!bottomSheet.classList.contains('dragging')) return;
+            bottomSheet.classList.remove('dragging');
+            
+            if (currentY > 80) { 
+                closeBottomSheet();
+            } else {
+                bottomSheet.style.transform = "translateY(0) translateZ(0)";
+            }
+            startY = 0;
+            currentY = 0;
+        });
+
+        sheetOverlay.addEventListener('click', closeBottomSheet);
+
+        // --- بناء وتشغيل الباقات مع التحميل الكسول الممتاز ---
+        const bundlesContainer = document.getElementById('allBundlesContainer');
+        let bundlesFrag = document.createDocumentFragment();
+
+        bundlesData.forEach(bundle => {
+            let seeMoreHtml = bundle.seeMoreUrl ? `<a href="${bundle.seeMoreUrl}"><i class="fa-solid fa-chevron-left"></i></a>` : '';
+            let moviesHtml = '';
+            let cardClass = bundle.isHorizontal ? 'movie-card horizontal-card shimmer-skeleton' : 'movie-card shimmer-skeleton';
+            
+            bundle.movies.forEach(movie => {
+                moviesHtml += `
+                    <div class="${cardClass}">
+                        <a href="${movie.id}">
+                            <div class="card-img" data-src="${movie.poster}"></div>
+                        </a>
+                    </div>`;
+            });
+
+            const bundleSection = document.createElement('div');
+            bundleSection.className = 'content-container';
+            bundleSection.innerHTML = `
+                <div class="section-header">
+                    <h2>${bundle.title}</h2>
+                    ${seeMoreHtml}
+                </div>
+                <div class="horizontal-scroll">${moviesHtml}</div>`;
+            
+            bundlesFrag.appendChild(bundleSection);
+        });
+
+        bundlesContainer.appendChild(bundlesFrag);
+
+        // --- نظام التحميل الكسول للصور ---
+        if ('IntersectionObserver' in window) {
+            const imageObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const card = entry.target;
+                        const cardImg = card.querySelector('.card-img');
+                        if (cardImg) {
+                            const src = cardImg.getAttribute('data-src');
+                            if (src) {
+                                const img = new Image();
+                                img.src = src;
+                                img.onload = () => {
+                                    cardImg.style.backgroundImage = `url('${src}')`;
+                                    cardImg.classList.add('loaded');
+                                    card.classList.add('loaded');
+                                };
+                            }
+                        }
+                        observer.unobserve(card);
+                    }
+                });
+            }, { rootMargin: '100px 0px' });
+
+            document.querySelectorAll('.movie-card').forEach(card => imageObserver.observe(card));
+        } else {
+            document.querySelectorAll('.movie-card').forEach(card => {
+                const cardImg = card.querySelector('.card-img');
+                if (cardImg) {
+                    const src = cardImg.getAttribute('data-src');
+                    if (src) { 
+                        const img = new Image(); 
+                        img.src = src; 
+                        img.onload = () => { 
+                            cardImg.style.backgroundImage = `url('${src}')`; 
+                            cardImg.classList.add('loaded'); 
+                            card.classList.add('loaded'); 
+                        }; 
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
