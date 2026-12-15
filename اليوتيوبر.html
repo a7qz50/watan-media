@@ -44,7 +44,6 @@
       padding-bottom: 56px;
     }
 
-    /* منطقة البانر / المشغل */
     .media-stage {
       position: relative;
       width: 100%;
@@ -81,30 +80,6 @@
       pointer-events: none;
     }
 
-    .banner-top-badges {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      left: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      pointer-events: none;
-      z-index: 2;
-    }
-
-    .pill-badge {
-      background: rgba(24, 20, 47, 0.78);
-      backdrop-filter: blur(6px);
-      border: 1px solid var(--border);
-      color: #fff;
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 3px 10px;
-      border-radius: 7px;
-    }
-
-    /* مشغل الفيديو المدمج */
     .player-box {
       display: none;
       position: relative;
@@ -405,7 +380,6 @@
       gap: 6px;
     }
 
-    /* معلومات العمل */
     .details-section {
       padding: 18px 16px 0;
     }
@@ -501,7 +475,6 @@
       transform: scale(0.99);
     }
 
-    /* أقسام المحتوى */
     .block {
       padding: 22px 16px 0;
     }
@@ -553,7 +526,6 @@
       font-weight: 700;
     }
 
-    /* التبويبات */
     .tabs {
       display: flex;
       gap: 10px;
@@ -605,7 +577,6 @@
       border-color: rgba(3, 169, 244, 0.45);
     }
 
-    /* قائمة الحلقات */
     .episodes-stack {
       display: flex;
       flex-direction: column;
@@ -737,7 +708,6 @@
       font-size: 0.9rem;
     }
 
-    /* الإعلان الترويجي */
     .trailer-box {
       display: none;
       width: 100%;
@@ -781,20 +751,14 @@
 </head>
 <body>
   <main class="page">
-    <!-- بانر المسلسل / مشغل الفيديو -->
     <div class="media-stage" id="mediaStage">
       <img
         class="banner-img"
         id="heroBanner"
-        src="https://image.tmdb.org/t/p/original/6hflsyxsiLlr9OO2KGZdvca9EXk.jpg"
+        src="https://fs-dw.almanasa.tv/almanasa-fs-image-tst/bd1b8bcb35ed4eaf819abd9bb125ec52.jpg"
         alt="اليوتيوبر"
       />
       <div class="banner-gradient" id="bannerGradient"></div>
-
-      <div class="banner-top-badges" id="bannerBadges">
-        <span class="pill-badge">2026</span>
-        <span class="pill-badge" id="epCountBadge">5 حلقات</span>
-      </div>
 
       <div class="player-box" id="playerBox">
         <video id="videoEl" playsinline preload="metadata" poster="https://fs-dw.almanasa.tv/almanasa-fs-image-tst/bd1b8bcb35ed4eaf819abd9bb125ec52.jpg"></video>
@@ -807,7 +771,7 @@
 
         <div class="player-hud" id="playerHud">
           <div class="player-top-bar">
-            <span class="playing-ep-title" id="playerEpTitle">الحلقة 1</span>
+            <span class="playing-ep-title" id="playerEpTitle">اليوتيوبر · الحلقة 1</span>
             <div class="player-right-tools">
               <button class="player-mini-btn" type="button" id="qualityBtn" onclick="toggleQualityMenu(event)">
                 <span id="qualityLabel">تلقائي</span>
@@ -856,7 +820,6 @@
       </div>
     </div>
 
-    <!-- العنوان وزر المشاهدة -->
     <section class="details-section">
       <div class="title-line">
         <h1 class="series-name">اليوتيوبر</h1>
@@ -879,7 +842,6 @@
       </button>
     </section>
 
-    <!-- الوصف -->
     <section class="block">
       <h2 class="block-title">الوصف</h2>
       <p class="desc-text">
@@ -887,7 +849,6 @@
       </p>
     </section>
 
-    <!-- طاقم العمل -->
     <section class="block">
       <h2 class="block-title">فريق العمل</h2>
       <div class="staff-card">
@@ -897,7 +858,6 @@
       </div>
     </section>
 
-    <!-- الحلقات والإعلان الترويجي -->
     <section class="block">
       <div class="tabs">
         <div class="tab active" id="tabEp" onclick="switchTab('episodes')">الحلقات</div>
@@ -978,8 +938,7 @@
             desc: "تطورات حاسمة تغير موازين اللعبة وتفتح الباب أمام مرحلة جديدة أكثر خطورة."
           }
         ]
-      },
-      
+      }
     };
 
     let currentSeason = 1;
@@ -992,16 +951,15 @@
     const mediaStage = document.getElementById("mediaStage");
     const seasonTabs = document.getElementById("seasonTabs");
     const episodesStack = document.getElementById("episodesStack");
-    const epCountBadge = document.getElementById("epCountBadge");
     const watchNowText = document.getElementById("watchNowText");
     const playerBox = document.getElementById("playerBox");
     const playerLoader = document.getElementById("playerLoader");
     const loaderLabel = document.getElementById("loaderLabel");
     const heroBanner = document.getElementById("heroBanner");
     const bannerGradient = document.getElementById("bannerGradient");
-    const bannerBadges = document.getElementById("bannerBadges");
     const videoEl = document.getElementById("videoEl");
     const playerEpTitle = document.getElementById("playerEpTitle");
+    const seriesNameEl = document.querySelector(".series-name");
     const timeDisplay = document.getElementById("timeDisplay");
     const scrubberWrap = document.getElementById("scrubberWrap");
     const scrubberFill = document.getElementById("scrubberFill");
@@ -1009,6 +967,11 @@
     const centerPlayIcon = document.getElementById("centerPlayIcon");
     const qualityMenu = document.getElementById("qualityMenu");
     const qualityLabel = document.getElementById("qualityLabel");
+
+    function getSeriesTitle() {
+      const text = seriesNameEl ? seriesNameEl.textContent.trim() : "";
+      return text || document.title.trim() || "المسلسل";
+    }
 
     function setBuffering(show, msg = "جاري التحميل...") {
       loaderLabel.textContent = msg;
@@ -1130,8 +1093,7 @@
       const seasonObj = seasonsData[currentSeason] || { label: `الموسم ${currentSeason}`, episodes: [] };
       const list = seasonObj.episodes || [];
 
-      epCountBadge.textContent = `${list.length} حلقات`;
-      watchNowText.textContent = list.length > 0 ? `شاهد الآن (${seasonObj.label})` : "لا توجد حلقات حالياً";
+      watchNowText.textContent = list.length > 0 ? "شاهد الآن" : "لا توجد حلقات حالياً";
 
       if (list.length === 0) {
         episodesStack.innerHTML = `<div class="empty-episodes">لا توجد حلقات متاحة لهذا الموسم حالياً.</div>`;
@@ -1247,7 +1209,7 @@
 
         hlsInstance.on(window.Hls.Events.ERROR, (_, data) => {
           if (data && data.fatal) {
-            setBuffering(true, "جاري الإتصال بالسيرفر...");
+            setBuffering(true, "النت ضعيف، جاري المحاولة...");
           }
         });
       } else {
@@ -1260,18 +1222,17 @@
       const seasonObj = seasonsData[seasonNum];
       if (!seasonObj) return;
       const epObj = (seasonObj.episodes || []).find((x) => x.ep === epNum);
-      if (!epObj) return;
+      if (!epObj || !epObj.link) return;
 
       currentSeason = seasonNum;
       activeEpKey = `${seasonNum}-${epNum}`;
       heroBanner.style.display = "none";
       bannerGradient.style.display = "none";
-      bannerBadges.style.display = "none";
       playerBox.classList.add("active");
-      playerEpTitle.textContent = `${seasonObj.label} · ${epObj.name} (${epObj.time})`;
+      playerEpTitle.textContent = `${getSeriesTitle()} · ${epObj.name}`;
       showControls(true);
 
-      loadStream(epObj.link || "");
+      loadStream(epObj.link);
 
       mediaStage.scrollIntoView({ behavior: "smooth", block: "start" });
       renderSeasonTabs();
@@ -1318,7 +1279,6 @@
       playerBox.classList.remove("active", "controls-hidden");
       heroBanner.style.display = "block";
       bannerGradient.style.display = "block";
-      bannerBadges.style.display = "flex";
       activeEpKey = null;
       renderEpisodes();
     }
@@ -1377,7 +1337,7 @@
 
     window.addEventListener("online", () => {
       if (playerBox.classList.contains("active") && !videoEl.paused) {
-        setBuffering(true, "تم الإتصال بالسيرفر...");
+        setBuffering(true, "عاد الاتصال، جاري التشغيل...");
         videoEl.play().catch(() => {});
       }
     });
