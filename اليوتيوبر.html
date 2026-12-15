@@ -53,6 +53,14 @@
       overflow: hidden;
     }
 
+    .media-stage:fullscreen,
+    .media-stage:-webkit-full-screen {
+      width: 100vw;
+      height: 100vh;
+      aspect-ratio: auto;
+      background: #000;
+    }
+
     .banner-img {
       width: 100%;
       height: 100%;
@@ -778,7 +786,7 @@
       <img
         class="banner-img"
         id="heroBanner"
-        src="https://fs-dw.almanasa.tv/almanasa-fs-image-tst/bd1b8bcb35ed4eaf819abd9bb125ec52.jpg"
+        src="https://image.tmdb.org/t/p/original/6hflsyxsiLlr9OO2KGZdvca9EXk.jpg"
         alt="اليوتيوبر"
       />
       <div class="banner-gradient" id="bannerGradient"></div>
@@ -836,7 +844,7 @@
                     <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z" />
                   </svg>
                 </button>
-                <button class="player-mini-btn" type="button" onclick="goFullscreen()" aria-label="ملء الشاشة">
+                <button class="player-mini-btn" type="button" onclick="toggleFullscreen()" aria-label="ملء الشاشة">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
                   </svg>
@@ -972,7 +980,6 @@
         ]
       },
       
-      
     };
 
     let currentSeason = 1;
@@ -982,6 +989,7 @@
     let isDraggingScrubber = false;
     let hideControlsTimer = null;
 
+    const mediaStage = document.getElementById("mediaStage");
     const seasonTabs = document.getElementById("seasonTabs");
     const episodesStack = document.getElementById("episodesStack");
     const epCountBadge = document.getElementById("epCountBadge");
@@ -1191,7 +1199,7 @@
     function setQuality(levelIndex, labelText) {
       selectedLevel = levelIndex;
       qualityLabel.textContent = labelText;
-      setBuffering(true, "تغيير الجودة...");
+      setBuffering(false);
       if (hlsInstance) {
         hlsInstance.currentLevel = levelIndex;
       }
@@ -1229,6 +1237,14 @@
           videoEl.play().catch(() => {});
         });
 
+        hlsInstance.on(window.Hls.Events.LEVEL_SWITCHED, () => {
+          setBuffering(false);
+        });
+
+        hlsInstance.on(window.Hls.Events.FRAG_LOADED, () => {
+          if (!videoEl.paused) setBuffering(false);
+        });
+
         hlsInstance.on(window.Hls.Events.ERROR, (_, data) => {
           if (data && data.fatal) {
             setBuffering(true, "جاري الإتصال بالسيرفر...");
@@ -1257,9 +1273,37 @@
 
       loadStream(epObj.link || "");
 
-      document.getElementById("mediaStage").scrollIntoView({ behavior: "smooth", block: "start" });
+      mediaStage.scrollIntoView({ behavior: "smooth", block: "start" });
       renderSeasonTabs();
       renderEpisodes();
+    }
+
+    async function toggleFullscreen() {
+      const isFull = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      if (isFull) {
+        if (document.exitFullscreen) {
+          try { await document.exitFullscreen(); } catch (_) {}
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+        if (screen.orientation && screen.orientation.unlock) {
+          try { screen.orientation.unlock(); } catch (_) {}
+        }
+        showControls(true);
+        return;
+      }
+
+      if (mediaStage.requestFullscreen) {
+        try { await mediaStage.requestFullscreen(); } catch (_) {}
+      } else if (mediaStage.webkitRequestFullscreen) {
+        mediaStage.webkitRequestFullscreen();
+      }
+
+      if (screen.orientation && screen.orientation.lock) {
+        try { await screen.orientation.lock("landscape"); } catch (_) {}
+      }
+
+      showControls(true);
     }
 
     function closePlayer() {
@@ -1300,12 +1344,6 @@
       showControls(true);
     }
 
-    function goFullscreen() {
-      const stage = document.getElementById("mediaStage");
-      if (stage.requestFullscreen) stage.requestFullscreen().catch(() => {});
-      showControls(true);
-    }
-
     function switchTab(type) {
       document.getElementById("tabEp").classList.toggle("active", type === "episodes");
       document.getElementById("tabTr").classList.toggle("active", type === "trailer");
@@ -1339,7 +1377,7 @@
 
     window.addEventListener("online", () => {
       if (playerBox.classList.contains("active") && !videoEl.paused) {
-        setBuffering(true, "عاد الاتصال، جاري التشغيل...");
+        setBuffering(true, "تم الإتصال بالسيرفر...");
         videoEl.play().catch(() => {});
       }
     });
